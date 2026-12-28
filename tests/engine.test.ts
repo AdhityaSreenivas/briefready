@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { briefText, buildQuestions, checklistText, questionsText } from "@/lib/brief";
+import { answerItem, excludeItem, includeItem, isYesNo, reopenItem } from "@/lib/answer";
+import { decisionStates, suggestTitle } from "@/lib/brief";
 import { buildReview } from "@/lib/engine";
 import type { Candidate } from "@/lib/types";
 
@@ -93,5 +95,38 @@ describe("what gets copied", () => {
   });
   it("writes a message that can be sent as it is", () => {
     expect(questionsText(buildQuestions(r.items).slice(0, 2))).toMatch(/^Hi!.*these 2 questions\?\n\n1\. .+\n2\. .+/);
+  });
+});
+
+describe("settling open points", () => {
+  const r = buildReview(text);
+  const find = (label: string) => r.items.find((i) => i.label === label)!;
+  it("records an answer as ours, keeps the client's words and can be undone", () => {
+    const answered = answerItem(find("Budget: around ₹20,000"), " ₹22,000  max ");
+    expect(answered).toMatchObject({ label: "Budget: ₹22,000 max", status: "confirmed", confirmedByUser: true, quote: "₹20,000" });
+    expect(briefText([answered])).toContain("confirmed by us; client wrote: “₹20,000”");
+    expect(reopenItem(answered)).toMatchObject({ label: "Budget: around ₹20,000", status: "unclear" });
+    expect(answerItem(find("Deadline"), "   ").status).toBe("missing");
+  });
+  it("offers yes or no for undecided features only", () => {
+    const gallery = find("Photo gallery");
+    expect(isYesNo(gallery)).toBe(true);
+    expect(isYesNo(find("Deadline"))).toBe(false);
+    expect(includeItem(gallery)).toMatchObject({ label: "Photo gallery", status: "confirmed" });
+    const out = excludeItem(gallery);
+    expect(out).toMatchObject({ label: "Not wanted: photo gallery", category: "constraint", topic: null });
+    expect(checklistText([out])).not.toContain("gallery");
+    expect(reopenItem(out)).toMatchObject({ category: "feature", topic: "features", status: "unclear" });
+  });
+  it("tracks each decision and suggests a title", () => {
+    const states = Object.fromEntries(decisionStates(r.items).map((d) => [d.topic, d.state]));
+    expect(states).toMatchObject({ deliverable: "confirmed", features: "confirmed", budget: "unclear", deadline: "missing" });
+    expect(suggestTitle(r.items)).toBe("Website for bakery");
+    expect(suggestTitle(buildReview("I run a yoga studio in Kochi and need a website").items)).toBe("Website for yoga studio");
+    expect(suggestTitle([])).toBe("Project brief");
+  });
+  it("lists parts of a sentence that nobody sorted", () => {
+    const u = buildReview("Listing site with search by area, messages land with whoever is working that day.").unsorted.map((x) => x.text);
+    expect(u).toEqual(["messages land with whoever is working that day."]);
   });
 });

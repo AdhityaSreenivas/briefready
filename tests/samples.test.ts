@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildReview } from "@/lib/engine";
 import { heldout } from "./heldout";
+import { messy } from "./messy";
 import { samples } from "./samples";
 
 describe("sample requests (rules only)", () => {
-  for (const s of [...samples, ...heldout])
+  for (const s of [...samples, ...heldout, ...messy])
     it(s.name, () => {
       const r = buildReview(s.text);
       const confirmed = r.items.filter((i) => i.status === "confirmed").map((i) => i.label);
