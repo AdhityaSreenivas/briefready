@@ -20,6 +20,7 @@ flowchart LR
 | `src/lib/rules.ts` | Finds points with fixed rules |
 | `src/lib/decisions.ts` | What every brief must settle, and the question for each |
 | `src/lib/engine.ts` | Checks AI points, merges both sources, keeps the promise |
+| `src/lib/answer.ts` | Settles open points and undoes it |
 | `src/lib/brief.ts` | Text for the brief, checklist and questions |
 | `src/lib/gemini.ts` | The one place that talks to the AI |
 | `src/app/api/review/route.ts` | Input checks, limits, fallback |
@@ -43,5 +44,9 @@ flowchart LR
 **Nothing is silently dropped.** Sentences that produce no point are shown to the user.
 
 **Text can't give orders.** The request is sent to the AI as data, and answers must fit a fixed format. Lines such as "ignore previous instructions" can't produce Confirmed points, whoever extracted them.
+
+**The client's words and the user's words never mix.** In the interface the client's text is always on a dark panel and the brief is always on a light one. Highlights keep the colour the client's words earned, even after the user settles the point.
+
+**The preview uses the same code.** The marked-up text that appears while typing is a real review, run in the browser on each change.
 
 **No database.** The product doesn't need one, and client messages are private. Drafts stay in the browser.

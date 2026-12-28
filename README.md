@@ -19,7 +19,7 @@ It works straight away with the built-in rules. To add AI reading, copy `.env.ex
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests and 32 sample requests |
+| `npm test` | Unit tests and 46 sample requests |
 | `npm run test:e2e` | Browser tests on desktop and phone sizes, with accessibility checks. Run `npx playwright install chromium` once first |
 | `npm run typecheck` | Type check |
 | `npm run build` | Production build |
@@ -33,8 +33,8 @@ Import the repository. No settings need changing. Add `GEMINI_API_KEY` under Env
 1. **Paste** a request. The original stays on screen, unchanged.
 2. **Extract.** Fixed rules find deliverables, features, dates, amounts and responsibilities. If the user turns AI on, Gemini adds points the rules can't see.
 3. **Verify.** Code finds every quote in the original text and checks the words around it ("no", "maybe", "our current").
-4. **Review and edit.** Anything a person confirms or adds is marked as theirs, not the client's.
-5. **Copy** the brief, checklist or questions.
+4. **Settle.** Type the client's answer, or choose "Include it" or "Leave it out". Anything you settle is marked as yours, not the client's, and can be undone.
+5. **Copy** the brief, checklist or a ready-to-send message with your questions.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and [docs/TESTING.md](docs/TESTING.md) for test results.
 
@@ -43,13 +43,14 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and [docs/TESTIN
 - No accounts, no database, no analytics.
 - With AI off, the text never leaves the browser.
 - With AI on (off by default), the text goes to Google Gemini through our server. The page says so, and that Google may use free-tier text to improve its products.
-- Drafts are kept in the browser's local storage until "Edit request or start again" is used.
+- Drafts are kept in the browser's local storage until you choose "Change request".
 - Client text is never written to server logs.
 
 ## Known limits
 
 - English requests only. Quotes in other scripts work, but the rules don't read them.
-- The rules know common kinds of work. Lines they can't sort are listed under "Lines to read yourself" instead of being dropped.
+- Rules can still confirm something wrongly when wording is unusual. See the test results.
+- The rules know common kinds of work. Lines they can't sort are listed under "Read these yourself" instead of being dropped.
 - A matching quote proves the words are there, not that they were understood. A person should read every label.
 - The AI limit (5 a minute per visitor) is kept in memory, so it is approximate when several server instances run.
 
