@@ -1,18 +1,21 @@
 import { z } from "zod";
 import { reviewSchema, type Review } from "@/lib/types";
 
-const KEY = "briefready:draft:v1";
+const KEY = "briefready:draft:v2";
 
 const savedSchema = z.object({
   text: z.string(),
   review: reviewSchema.nullable(),
+  title: z.string().nullable(),
+  intro: z.string().nullable(),
+  outro: z.string().nullable(),
   done: z.array(z.string()),
   edits: z.record(z.string(), z.string()),
   removed: z.array(z.string()),
   added: z.array(z.object({ id: z.string(), text: z.string() })),
 });
 export type Saved = z.infer<typeof savedSchema>;
-export const EMPTY: Saved = { text: "", review: null, done: [], edits: {}, removed: [], added: [] };
+export const EMPTY: Saved = { text: "", review: null, title: null, intro: null, outro: null, done: [], edits: {}, removed: [], added: [] };
 
 /** Drafts stay in this browser. Storage can be full, blocked or stale, so every call may fail quietly. */
 export function load(): Saved | null {

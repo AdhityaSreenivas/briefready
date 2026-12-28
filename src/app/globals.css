@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ground: #f3f7f8;
-  --color-sheet: #fcfdfd;
+  --color-ground: #e6edef;
+  --color-sheet: #fbfdfd;
   --color-ink: #12262b;
+  --color-ink-2: #1e3a41;
   --color-soft: #4a5f65;
-  --color-line: #c9d5d8;
-  --color-wash: #e4ecee;
+  --color-mist: #b9cace;
+  --color-line: #cfdadd;
+  --color-wash: #eef4f5;
   --color-teal: #0b5f59;
   --color-teal-tint: #cde8e3;
   --color-amber: #f2b33d;
-  --color-amber-tint: #fce9bf;
-  --color-amber-ink: #5c3c00;
+  --color-amber-tint: #fdf1d3;
   --color-plum: #8a2a55;
-  --color-plum-tint: #f3d7e3;
+  --color-plum-tint: #f8e4ec;
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
 }
@@ -25,17 +26,28 @@
   button { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; border-radius: 3px; }
+  .on-ink :focus-visible { outline-color: #fff; }
 }
 
-/* The client's own words, marked up the way you would with a highlighter. */
-.mark { background: none; color: inherit; cursor: pointer; padding: 0.08em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 120ms; }
-.mark-confirmed { background: var(--color-teal-tint); box-shadow: inset 0 -2px 0 var(--color-teal); }
-.mark-unclear { background: var(--color-amber-tint); box-shadow: inset 0 -2px 0 var(--color-amber); }
-.mark-confirmed.mark-on { background: var(--color-teal); color: #fff; }
-.mark-unclear.mark-on { background: var(--color-amber); }
+/* The rule of the whole design: the client's words are always on ink, and yours are always on paper. */
+.on-ink { background: var(--color-ink); color: #f3f7f8; }
 
-.field { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 0.25rem 0.4rem; margin-left: -0.4rem; resize: none; field-sizing: content; overflow-wrap: anywhere; }
-.field:hover { border-color: var(--color-line); }
+/* Marked with a highlighter pen. Colours stay the same in every state so a colour always means one thing. */
+.mark { color: var(--color-ink); padding: 0.1em 0.22em; margin: 0 -0.06em; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mark-confirmed { background: var(--color-teal-tint); }
+.mark-unclear { background: var(--color-amber); }
+.mark[role="button"] { cursor: pointer; }
+.mark[role="button"]:hover { box-shadow: 0 0 0 2px #f3f7f8; }
+.mark-on { box-shadow: 0 0 0 3px #f3f7f8; }
+
+.field { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 0.2rem 0.4rem; margin-left: -0.45rem; resize: none; field-sizing: content; overflow-wrap: anywhere; }
+.field:hover { border-color: var(--color-line); background: #fff; }
 .field:focus { border-color: var(--color-teal); background: #fff; outline: 2px solid var(--color-teal); outline-offset: 0; }
+
+.link { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.link:hover { text-decoration-thickness: 2px; }
+
+@keyframes settle { from { background: var(--color-teal-tint); } to { background: transparent; } }
+.just-settled { animation: settle 1.6s ease-out; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
