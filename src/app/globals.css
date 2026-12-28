@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ground: #f3f7f8;
+  --color-sheet: #fcfdfd;
+  --color-ink: #12262b;
+  --color-soft: #4a5f65;
+  --color-line: #c9d5d8;
+  --color-wash: #e4ecee;
+  --color-teal: #0b5f59;
+  --color-teal-tint: #cde8e3;
+  --color-amber: #f2b33d;
+  --color-amber-tint: #fce9bf;
+  --color-amber-ink: #5c3c00;
+  --color-plum: #8a2a55;
+  --color-plum-tint: #f3d7e3;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-ground); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  body { min-height: 100dvh; font-family: var(--font-sans); line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-teal); outline-offset: 2px; border-radius: 3px; }
+}
+
+/* The client's own words, marked up the way you would with a highlighter. */
+.mark { background: none; color: inherit; cursor: pointer; padding: 0.08em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color 120ms; }
+.mark-confirmed { background: var(--color-teal-tint); box-shadow: inset 0 -2px 0 var(--color-teal); }
+.mark-unclear { background: var(--color-amber-tint); box-shadow: inset 0 -2px 0 var(--color-amber); }
+.mark-confirmed.mark-on { background: var(--color-teal); color: #fff; }
+.mark-unclear.mark-on { background: var(--color-amber); }
+
+.field { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 0.25rem 0.4rem; margin-left: -0.4rem; resize: none; field-sizing: content; overflow-wrap: anywhere; }
+.field:hover { border-color: var(--color-line); }
+.field:focus { border-color: var(--color-teal); background: #fff; outline: 2px solid var(--color-teal); outline-offset: 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
