@@ -57,8 +57,8 @@ const note = (i: Item) =>
   : i.edited ? ` (reworded by us; client wrote: “${i.quote}”)`
   : i.quote ? ` (client wrote: “${i.quote}”)` : "";
 
-export function briefText(items: Item[]): string {
-  const lines = ["PROJECT BRIEF (DRAFT)", ""];
+export function briefText(items: Item[], title = "Project brief"): string {
+  const lines = [`${title.trim() || "Project brief"} (draft)`, ""];
   for (const { category, title } of SECTIONS) {
     const rows = items.filter((i) => i.category === category && i.status === "confirmed");
     if (rows.length) lines.push(title, ...rows.map((i) => `- ${i.label}${note(i)}`), "");
@@ -81,13 +81,38 @@ export function checklistText(items: Item[], done: Set<string> = new Set()): str
   return ["DELIVERABLES CHECKLIST", "", ...rows.map((i) => `[${done.has(i.id) ? "x" : " "}] ${i.label}${i.confirmedByUser ? " (added by us)" : ""}`)].join("\n") + "\n";
 }
 
-export function questionsText(questions: Question[]): string {
+export const greeting = (n: number) =>
+  `Hi! Thanks for the project details. Before we start, could you help with ${n === 1 ? "one question" : `these ${n} questions`}?`;
+export const SIGN_OFF = "Short answers are fine. Thank you!";
+
+export function questionsText(questions: Question[], intro = greeting(questions.length), outro = SIGN_OFF): string {
   if (!questions.length) return "";
-  const n = questions.length;
-  return [
-    "Hi! Thanks for the project details. Before we start, could you help with " + (n === 1 ? "one question?" : `these ${n} questions?`),
-    "", ...questions.map((q, i) => `${i + 1}. ${q.text}`), "", "Short answers are fine. Thank you!",
-  ].join("\n") + "\n";
+  return [intro.trim(), questions.map((q, i) => `${i + 1}. ${q.text}`).join("\n"), outro.trim()].filter(Boolean).join("\n\n") + "\n";
 }
 
-export const topicCount = DECISIONS.length;
+export type Decision = { topic: Topic; name: string; state: Item["status"]; itemId: string };
+const SHORT: Record<Topic, string> = {
+  deliverable: "Deliverable", purpose: "Audience", deadline: "Deadline", features: "Features", size: "Size", platform: "Platform",
+  content: "Content", done: "Sign-off", budget: "Budget", look: "Style", scope: "Scope", hosting: "Hosting",
+};
+
+/** Where each decision stands. A decision is settled only when nothing about it is still open. */
+export function decisionStates(items: Item[]): Decision[] {
+  return DECISIONS.flatMap(({ topic }) => {
+    const about = items.filter((i) => i.topic === topic);
+    if (!about.length) return [];
+    const sure = about.find((i) => i.status === "confirmed");
+    const open = about.find((i) => i.status !== "confirmed");
+    // Undecided extras ("maybe a blog") and loose words ("quickly") don't reopen a decision that has a firm answer.
+    const pick = sure ?? open!;
+    return [{ topic, name: SHORT[topic], state: pick.status, itemId: pick.id }];
+  });
+}
+
+export function suggestTitle(items: Item[]): string {
+  const what = items.filter((i) => i.category === "deliverable" && i.status === "confirmed").map((i) => i.label);
+  if (!what.length) return "Project brief";
+  const forWhom = items.find((i) => i.topic === "purpose" && /^(?:For the client’s|Client’s business:) /.test(i.label))?.label.replace(/^(?:For the client’s|Client’s business:) /, "");
+  const first = what[0]!;
+  return forWhom ? `${first} for ${forWhom}` : what.length > 1 ? `${first} and ${what.length - 1} more` : first;
+}

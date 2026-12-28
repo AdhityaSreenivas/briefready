@@ -30,6 +30,8 @@ export const itemSchema = z.object({
   confirmedByUser: z.boolean().optional(),
   /** The engine confirmed this from the client's words before a person changed its status. */
   sourced: z.boolean().optional(),
+  /** What the item looked like before a person answered it, so the answer can be undone. */
+  before: z.object({ category: z.enum(CATEGORIES), topic: z.enum(TOPICS).nullable(), label: z.string(), status: z.enum(STATUSES) }).optional(),
   /** A person changed the wording of this item. */
   edited: z.boolean().optional(),
 });
