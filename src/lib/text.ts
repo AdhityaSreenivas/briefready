@@ -2,8 +2,14 @@ export type Segment = { text: string; start: number; end: number };
 
 const ABBREVIATION = /\b(?:rs|e\.g|i\.e|approx|mr|mrs|ms|dr|vs|no|st)\.$/i;
 
-/** Joins lines that were wrapped mid-sentence. Same length as the input, so offsets still match. */
-export const joinWrapped = (text: string) => text.replace(/\r?\n(?=[ \t]*[a-z(])/g, (m) => " ".repeat(m.length));
+/**
+ * Joins lines that were wrapped mid-sentence, and puts "1. … 2. … 3. …" written in one line on separate lines.
+ * Same length as the input, so offsets still match.
+ */
+export const joinWrapped = (text: string) => {
+  const joined = text.replace(/\r?\n(?=[ \t]*[a-z(])/g, (m) => " ".repeat(m.length));
+  return /\s1[.)]\s+\S[^]*?\s2[.)]\s+\S/.test(` ${joined}`) ? joined.replace(/\s(?=\d{1,2}[.)]\s+[A-Za-z])/g, "\n") : joined;
+};
 
 /** Splits into sentences and lines, keeping offsets into the original text. */
 export function sentences(original: string): Segment[] {
@@ -21,6 +27,7 @@ export function sentences(original: string): Segment[] {
     const c = text[i]!;
     if (c === "\n" || c === ";") push(i + 1);
     else if (/[.!?]/.test(c) && (i + 1 === text.length || /[\s"')]/.test(text[i + 1]!))) {
+      if (/^\s*\d{1,2}\.$/.test(text.slice(from, i + 1))) continue;
       if (c === "." && ABBREVIATION.test(text.slice(from, i + 1))) continue;
       push(i + 1);
     }
@@ -41,7 +48,8 @@ const HEDGE_BEFORE = new RegExp(
 const HEDGE_AFTER =
   /^[^,.;!?\n]{0,40}\b(?:if possible|if you can|or something|or whatever|later(?: on)?|eventually|optional|at some point|in (?:the )?future|(?:would|could) be (?:nice|good|great)|nice to have|phase (?:2|two)|maybe(?=\s*(?:[,.;!?]|$)))\b/i;
 const CONTEXT = new RegExp(
-  `\\b(?:current(?:ly)?|existing|old|previous|already (?:have|has|got)|used to have|competitors?(?:${APOS}s?)?|they have|(?:do|does)(?:n${APOS}?t| not) have|have no)\\b`, "gi");
+  `\\b(?:current(?:ly)?|existing|old|previous|already (?:have|has|got)|used to have|competitors?(?:${APOS}s?)?|they have|(?:do|does)(?:n${APOS}?t| not) have|have no|(?:saw|loved|liked|love|seen) (?:your|the|how|what)|(?:last|previous|old|other) (?:developer|designer|agency|freelancer|company|vendor)|gave us|bad experience)\\b`, "gi");
+const UNCHANGED = /^[^,.;!?\n]{0,15}\b(?:(?:stays?|remains?) (?:as (?:it )?is|the same)|(?:is|are) (?:already )?(?:fine|ok|okay|done|ready|working)\b)/i;
 /** Words that start a new thought, ending the reach of an earlier "no" or "maybe". */
 const BREAK = /\b(?:but|just|only|instead|however|although|though|we need|i need|want|should|must|please|include|and (?:a|an|we|i|also)|also|so)\b|\bneed\b/i;
 
@@ -64,7 +72,7 @@ export function signalsAt(original: string, start: number, end: number): Signals
   const after = request.slice(end, s.end);
   const own = request.slice(start, end);
   // In "redesign our existing site with a blog", "existing" describes the site, not the blog.
-  const context = reaches(before.replace(REWORK, ""), CONTEXT);
+  const context = reaches(before.replace(REWORK, ""), CONTEXT) ?? after.match(UNCHANGED)?.[0].trim() ?? null;
   return {
     negated: (!context && reaches(before, NEGATOR) !== null) || NEGATED_AFTER.test(after),
     hedge: reaches(before, HEDGE_BEFORE) ?? after.match(HEDGE_AFTER)?.[0].trim().split(/\s+/).slice(-3).join(" ")

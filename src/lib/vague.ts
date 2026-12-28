@@ -6,9 +6,11 @@ const LOOK = "People picture this word differently, so it can't be checked.";
 
 /** Words that sound like requirements but can't be built or tested as written. */
 export const VAGUE_TERMS: VagueTerm[] = [
+  { re: /\b(?:pastel|neon|earthy|bright|warm|cool|muted|bold|vibrant|soft|natural) (?:colou?rs?|tones?|shades?|palette|theme)\b|\bcolou?rful\b/gi,
+    topic: "look", category: "constraint", label: "Colours", reason: "This names a mood, not exact colours." },
   { re: /\b(?:(?:something|just|exactly|similar|a bit|kind of) )?like (?:the big (?:ones|players)|[A-Z][\w.&]*(?: [A-Z][\w.&]*)?)/g,
     topic: "scope", category: "constraint", label: "Comparison", reason: "It isn't clear which parts should match." },
-  { re: /\b(?:asap|a\.s\.a\.p\.?|as soon as possible|urgent(?:ly)?|quick(?:ly)?|soon|immediately|fast turnaround|right away|no rush|in no time)\b/gi,
+  { re: /\b(?:asap|a\.s\.a\.p\.?|as soon as possible|urgent(?:ly)?|quick(?:ly)?|soon|immediately|fast turnaround|right away|no rush|no hurry|not in a (?:hurry|rush)|whenever you can|in no time)\b/gi,
     topic: "deadline", category: "date", label: "Deadline", reason: "This gives a feeling of urgency, not a date." },
   { re: /\b(?:modern|clean|(?<!be )nice|professional|beautiful|sleek|minimal(?:ist(?:ic)?)?|attractive|cool|catchy|premium|classy|elegant|good[- ]looking|eye[- ]catching|trendy|stylish|fancy|fresh|aesthetic|unique|wow|vibes?)\b/gi,
     topic: "look", category: "constraint", label: "Look and feel", reason: LOOK },

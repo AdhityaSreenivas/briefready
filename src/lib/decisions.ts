@@ -34,7 +34,7 @@ export function missingDecisions(items: Item[]): Omit<Item, "id">[] {
     if (t === "features") return software || !has(items, /./);
     if (t === "hosting") return site;
     // Business tools and bug fixes rarely need copy, photos or a visual style.
-    if (t === "content" || t === "look") return !(has(items, /system|software|fix |script|plugin|api/i) && !site);
+    if (t === "content" || t === "look") return !(has(items, /system|software|script|plugin|api|^(?:fix|update|change|add|remove|edit|replace) /i) && !site);
     return true;
   };
   return DECISIONS.filter((d) => !covered.has(d.topic) && relevant(d.topic)).map((d) => ({

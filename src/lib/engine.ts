@@ -86,16 +86,31 @@ function dedupe(items: Loose[]): Loose[] {
     const k = `${i.category}|${i.label.toLowerCase()}|${i.status === "unclear" ? i.quote?.toLowerCase() : ""}`;
     if (!seen.has(k)) seen.set(k, i);
   }
-  return [...seen.values()];
+  const all = [...seen.values()];
+  // "Our last site had no search… we want property search": the clear request answers the background mention.
+  return all.filter((i) => !(i.status === "unclear" && (i.category === "feature" || i.category === "deliverable") &&
+    all.some((o) => o.status === "confirmed" && o.category === i.category && o.label.toLowerCase() === i.label.toLowerCase())));
 }
 
 const CHATTER = /^(?:hi|hey|hello|dear|thanks?|thank you|regards|cheers|best|please let me know|let me know|looking forward|hope|good (?:morning|afternoon|evening))\b/i;
 
 /** Sentences with real content that produced no item, so a person can read them. */
 function unsortedLines(request: string, items: Loose[]) {
-  return sentences(request).filter((s) =>
-    s.text.split(/\s+/).length >= 4 && !CHATTER.test(s.text) &&
-    !items.some((i) => i.start !== null && i.start < s.end && s.start < i.end!));
+  const used = (start: number, end: number) => items.some((i) => i.start !== null && i.start < end && start < i.end!);
+  const words = (t: string) => t.split(/\s+/).length;
+  return sentences(request).flatMap((s) => {
+    if (words(s.text) < 3 || CHATTER.test(s.text)) return [];
+    if (!used(s.start, s.end)) return [s];
+    // Part of the sentence was understood. Show the parts between commas that were not.
+    const out: typeof s[] = [];
+    let at = s.start;
+    for (const part of request.slice(s.start, s.end).split(/(?<=[,:])\s/)) {
+      const end = at + part.length;
+      if (words(part) >= 4 && !CHATTER.test(part) && !used(at, end)) out.push({ text: part.replace(/[,:]$/, ""), start: at, end: part.match(/[,:]$/) ? end - 1 : end });
+      at = end + 1;
+    }
+    return out;
+  });
 }
 
 const TO_THE_TOOL = /\b(?:ignore|disregard|forget)\b.{0,30}\b(?:instructions?|rules|prompts?)\b|\bsystem prompt\b|\b(?:mark|label|set|treat)\b.{0,40}\b(?:as )?(?:confirmed|missing|unclear)\b|\byou are (?:now )?(?:an?|the) (?:ai|assistant|model)\b/i;
